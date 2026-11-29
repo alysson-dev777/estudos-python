@@ -1,0 +1,12 @@
+# Python / ambientes / caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Node / build / editores
+node_modules/
+dist/
+build/
+.DS_Store

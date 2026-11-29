@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engenharia Moderna em Python: uv, ruff, pyproject.toml, Tipagem e pytest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700&family=Oxanium:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-secondary: #F5F7F9;
+      --text-main: #1B2632;
+      --text-secondary: #263444;
+      --text-muted: #4A5D72;
+      --border: #E3E8ED;
+      --sand-bg: #FCFAF7;
+      --sand-accent: #8A6A3F;
+
+      --blue: #3767A8;
+      --blue-soft: #F3F7FC;
+      --amber: #B87A12;
+      --amber-soft: #FDF8EE;
+      --purple: #5A4BD1;
+      --purple-soft: #F5F3FE;
+      --green: #2F8A5B;
+      --green-soft: #F1F9F5;
+      --teal: #0E7C86;
+      --teal-soft: #F0F9FA;
+      --red: #B83A31;
+      --red-soft: #FDF3F2;
+
+      --code-bg: #161E27;
+      --code-text: #E6EDF3;
+      --code-muted: #8B9BB0;
+      --code-kw: #79C0FF;
+      --code-str: #A5D6FF;
+      --code-fn: #D2A8FF;
+      --code-num: #FFA657;
+
+      --radius: 4px;
+      --font-sans: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Oxanium', 'Onest', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      color: var(--text-main);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      line-height: 1.7;
+      color: var(--text-secondary);
+      padding: 48px 16px 80px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .lesson-header {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .lesson-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: clamp(1.85rem, 4vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .lesson-promise {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 68ch;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 52px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+    }
+
+    /* Section Color Themes */
+    .theme-blue .section-icon { color: var(--blue); background: var(--blue-soft); border-color: #D2E1F3; }
+    .theme-blue .section-title { color: var(--blue); }
+
+    .theme-amber .section-icon { color: var(--amber); background: var(--amber-soft); border-color: #F2DEC0; }
+    .theme-amber .section-title { color: var(--amber); }
+
+    .theme-purple .section-icon { color: var(--purple); background: var(--purple-soft); border-color: #DDD7FA; }
+    .theme-purple .section-title { color: var(--purple); }
+
+    .theme-green .section-icon { color: var(--green); background: var(--green-soft); border-color: #CBE8D9; }
+    .theme-green .section-title { color: var(--green); }
+
+    .theme-teal .section-icon { color: var(--teal); background: var(--teal-soft); border-color: #C7E8EB; }
+    .theme-teal .section-title { color: var(--teal); }
+
+    .theme-sand .section-icon { color: var(--sand-accent); background: var(--sand-bg); border-color: #E8DEC8; }
+    .theme-sand .section-title { color: var(--sand-accent); }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin: 24px 0 8px;
+    }
+
+    p {
+      margin-bottom: 14px;
+    }
+
+    ul, ol {
+      margin: 0 0 16px 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 5px;
+      color: var(--text-main);
+    }
+
+    /* Callouts */
+    .callout {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: var(--radius);
+      background: var(--bg-secondary);
+      padding: 16px 18px;
+      margin: 20px 0;
+    }
+
+    .callout-problem {
+      border-left-color: var(--red);
+      background: var(--red-soft);
+      border-color: #F0D4D1;
+    }
+
+    .callout-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .callout-problem .callout-label { color: var(--red); }
+    .callout-info .callout-label { color: var(--blue); }
+
+    /* Code Blocks */
+    .code-block {
+      background: var(--code-bg);
+      border-radius: var(--radius);
+      margin: 18px 0 22px;
+      overflow: hidden;
+      border: 1px solid #263444;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #1D2733;
+      border-bottom: 1px solid #2A3746;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--code-muted);
+    }
+
+    .code-block pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--code-text);
+    }
+
+    .code-block code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .kw { color: var(--code-kw); }
+    .str { color: var(--code-str); }
+    .fn { color: var(--code-fn); }
+    .cm { color: var(--code-muted); }
+    .num { color: var(--code-num); }
+
+    /* Diagrams */
+    .diagram-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px 14px;
+      margin: 22px 0;
+    }
+
+    .diagram-title {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .diagram-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .diagram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Key Idea */
+    .key-idea {
+      background: var(--sand-bg);
+      border: 1px solid #E5DAC3;
+      border-left: 3px solid var(--sand-accent);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin: 40px 0;
+    }
+
+    .key-idea-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sand-accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .key-idea p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Terms */
+    .terms-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .term-card {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--purple);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      background: var(--bg);
+    }
+
+    .term-name {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--purple);
+      margin-bottom: 4px;
+    }
+
+    .term-def {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Interactive Check (Quiz) */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      background: var(--bg);
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-btn {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .quiz-btn:hover:not(:disabled) {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+    }
+
+    .quiz-btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .quiz-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .quiz-btn.is-correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #1A5235;
+      font-weight: 600;
+      opacity: 1;
+    }
+
+    .quiz-btn.is-wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #7A231D;
+      opacity: 1;
+    }
+
+    .quiz-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+    }
+
+    .quiz-feedback.visible {
+      display: block;
+    }
+
+    .quiz-feedback.correct {
+      background: var(--green-soft);
+      border-color: #BFE3D0;
+      color: #1A5235;
+    }
+
+    .quiz-feedback.wrong {
+      background: var(--red-soft);
+      border-color: #EFCAC7;
+      color: #7A231D;
+    }
+
+    /* Sources */
+    .sources-list {
+      list-style: none;
+      margin-left: 0;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .sources-list li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .sources-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--border);
+    }
+
+    .sources-list a {
+      color: var(--blue);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .sources-list a:hover {
+      border-bottom-color: var(--blue);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        padding: 0;
+        color: #000000;
+        background: #FFFFFF;
+      }
+
+      .container {
+        max-width: 100%;
+      }
+
+      .section, .quiz-item, .diagram-card, .code-block, .key-idea {
+        break-inside: avoid;
+      }
+
+      .code-block {
+        background: #F5F7F9 !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+
+      .code-header {
+        background: #E9EEF4 !important;
+        color: #1B2632 !important;
+        border-bottom: 1px solid #CBD5E1 !important;
+      }
+
+      .code-block pre {
+        color: #1B2632 !important;
+      }
+
+      .kw, .str, .fn, .cm, .num {
+        color: #1B2632 !important;
+      }
+
+      /* Reveal all answers & explanations automatically on print */
+      .quiz-btn[data-correct="true"] {
+        background: #F1F9F5 !important;
+        border-color: #2F8A5B !important;
+        font-weight: 700 !important;
+      }
+
+      .quiz-btn[data-correct="true"]::after {
+        content: "  [RESPOSTA CORRETA]";
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: #2F8A5B;
+      }
+
+      .quiz-feedback {
+        display: block !important;
+        background: #FCFAF7 !important;
+        border-color: #8A6A3F !important;
+        color: #1B2632 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+
+    <!-- 1. TÍTULO E INTRODUÇÃO -->
+    <header class="lesson-header">
+      <span class="lesson-kicker">Engenharia de Software em Python</span>
+      <h1>uv, ruff, pyproject.toml, Tipagem Estática e pytest</h1>
+      <p class="lesson-promise">
+        Ao final desta aula, você entenderá por que scripts Python quebram quando crescem e como essas cinco peças trabalham juntas para transformar código solto em um projeto reproduzível, verificado antes de rodar e seguro para refatorar.
+      </p>
+    </header>
+
+    <!-- MAPA DO MUNDO -->
+    <section class="section theme-blue">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        </span>
+        <h2 class="section-title">0. O Mapa do Mundo</h2>
+      </div>
+
+      <p>
+        Antes de aprender comandos, veja onde cada ferramenta vive no ciclo de vida de um projeto Python moderno. Cada uma protege uma fronteira específica antes que o código chegue em produção.
+      </p>
+
+      <div class="diagram-card">
+        <div class="diagram-title">Pipeline de Qualidade em um Projeto Python Moderno</div>
+        <svg viewBox="0 0 720 230" role="img" aria-label="Fluxo de código passando por pyproject.toml e uv, ruff, verificador de tipos e pytest até o código confiável, com desvios de erro em vermelho">
+          <defs>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3767A8"/>
+            </marker>
+            <marker id="arrow-sand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8A6A3F"/>
+            </marker>
+            <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#B83A31"/>
+            </marker>
+          </defs>
+
+          <!-- Step 1: Config & Env -->
+          <rect x="14" y="28" width="136" height="74" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="82" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#3767A8">pyproject.toml</text>
+          <text x="82" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#3767A8">+ uv</text>
+          <text x="82" y="90" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">Ambiente e deps</text>
+
+          <!-- Arrow 1 -> 2 -->
+          <line x1="150" y1="65" x2="180" y2="65" stroke="#3767A8" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+          <!-- Step 2: Ruff -->
+          <rect x="184" y="28" width="124" height="74" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="246" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#3767A8">ruff</text>
+          <text x="246" y="78" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">Estilo e lint</text>
+
+          <!-- Arrow 2 -> 3 -->
+          <line x1="308" y1="65" x2="338" y2="65" stroke="#3767A8" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+          <!-- Step 3: Typing -->
+          <rect x="342" y="28" width="132" height="74" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="408" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#3767A8">pyright / mypy</text>
+          <text x="408" y="74" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">Contratos de tipo</text>
+
+          <!-- Arrow 3 -> 4 -->
+          <line x1="474" y1="65" x2="504" y2="65" stroke="#3767A8" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+          <!-- Step 4: Pytest -->
+          <rect x="508" y="28" width="102" height="74" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="559" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#3767A8">pytest</text>
+          <text x="559" y="78" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">Comportamento</text>
+
+          <!-- Arrow 4 -> Output -->
+          <line x1="610" y1="65" x2="634" y2="65" stroke="#8A6A3F" stroke-width="1.5" marker-end="url(#arrow-sand)"/>
+
+          <!-- Output: Ready -->
+          <rect x="638" y="28" width="68" height="74" rx="4" fill="#FCFAF7" stroke="#8A6A3F" stroke-width="1.5"/>
+          <text x="672" y="61" text-anchor="middle" font-family="Onest, sans-serif" font-size="11" font-weight="600" fill="#8A6A3F">Deploy</text>
+          <text x="672" y="77" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#8A6A3F">Seguro</text>
+
+          <!-- Red failure branches -->
+          <line x1="82" y1="102" x2="82" y2="146" stroke="#B83A31" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-red)"/>
+          <line x1="246" y1="102" x2="246" y2="146" stroke="#B83A31" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-red)"/>
+          <line x1="408" y1="102" x2="408" y2="146" stroke="#B83A31" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-red)"/>
+          <line x1="559" y1="102" x2="559" y2="146" stroke="#B83A31" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-red)"/>
+
+          <!-- Failure Box -->
+          <rect x="14" y="152" width="596" height="58" rx="4" fill="#FDF3F2" stroke="#B83A31" stroke-width="1.5"/>
+          <text x="312" y="175" text-anchor="middle" font-family="Onest, sans-serif" font-size="11" font-weight="600" fill="#B83A31">Erros bloqueados localmente antes de ir para produção</text>
+          <text x="312" y="195" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#7A231D">Dependência quebrada  |  Import morto  |  None inesperado  |  Regressão de regra</text>
+        </svg>
+        <div class="diagram-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#3767A8;"></span>Fluxo de entrada e verificação</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#8A6A3F;"></span>Resultado validado</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#B83A31;"></span>Falha interceptada</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 1: pyproject.toml e uv -->
+    <section class="section theme-blue">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </span>
+        <h2 class="section-title">1. Ambiente e Dependências: pyproject.toml + uv</h2>
+      </div>
+
+      <div class="callout callout-problem">
+        <span class="callout-label">Cenário Real — O que quebra</span>
+        Você escreve um projeto usando <code>requests</code> e <code>pydantic</code>, gera um <code>requirements.txt</code> com <code>pip freeze</code> e sobe no GitHub. Dois meses depois, outro desenvolvedor (ou você mesmo em outra máquina) clona o repositório, roda <code>pip install -r requirements.txt</code> e o código quebra com <code>ImportError</code> ou conflito de versão.
+      </div>
+
+      <h3>Por que quebra?</h3>
+      <p>
+        O <code>requirements.txt</code> tradicional mistura dependências diretas com subdependências, não registra a versão exata do Python nem garante resolução determinística entre sistemas operacionais. Além disso, o projeto acaba espalhando configurações em vários arquivos: <code>setup.py</code>, <code>setup.cfg</code>, <code>.flake8</code>, <code>pytest.ini</code>.
+      </p>
+
+      <h3>A solução: pyproject.toml + uv</h3>
+      <p>
+        O <strong><code>pyproject.toml</code></strong> (padronizado pelas PEPs 518 e 621) unifica metadados, dependências e configurações de ferramentas em um único arquivo declarativo. Já o <strong><code>uv</code></strong> (escrito em Rust pela Astral) substitui <code>pip</code>, <code>venv</code>, <code>pyenv</code> e <code>pip-tools</code>: ele baixa a versão certa do Python, cria o ambiente virtual em milissegundos e gera um <code>uv.lock</code> que trava exatamente as mesmas versões em qualquer máquina.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>pyproject.toml</span>
+          <span>TOML</span>
+        </div>
+        <pre><code>[project]
+name = <span class="str">"faturamento-api"</span>
+version = <span class="str">"0.1.0"</span>
+requires-python = <span class="str">">=3.12"</span>
+dependencies = [
+    <span class="str">"httpx>=0.27.0"</span>,
+    <span class="str">"pydantic>=2.9.0"</span>,
+]
+
+[dependency-groups]
+dev = [
+    <span class="str">"pytest>=8.3.0"</span>,
+    <span class="str">"ruff>=0.7.0"</span>,
+    <span class="str">"pyright>=1.1.380"</span>,
+]</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>Terminal — Fluxo diário com uv</span>
+          <span>Bash</span>
+        </div>
+        <pre><code><span class="cm"># Cria um projeto novo já com pyproject.toml</span>
+uv init faturamento-api
+
+<span class="cm"># Adiciona dependência e atualiza pyproject.toml + uv.lock</span>
+uv add httpx pydantic
+uv add --dev pytest ruff pyright
+
+<span class="cm"># Executa comandos dentro do ambiente virtual sem precisar ativá-lo</span>
+uv run pytest</code></pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: RUFF -->
+    <section class="section theme-amber">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+        <h2 class="section-title">2. Qualidade e Estilo: ruff</h2>
+      </div>
+
+      <div class="callout callout-problem">
+        <span class="callout-label">Cenário Real — O que quebra</span>
+        Em uma revisão de código, metade do tempo é gasto discutindo aspas simples vs. duplas e imports fora de ordem, enquanto um bug real — como um argumento mutável padrão <code>def adicionar(item, lista=[])</code> — passa despercebido.
+      </div>
+
+      <h3>Por que quebra?</h3>
+      <p>
+        Revisão humana é ótima para arquitetura, mas péssima para checar centenas de regras mecânicas. Historicamente, projetos Python combinavam quatro ferramentas lentas e separadas (<code>flake8</code>, <code>black</code>, <code>isort</code>, <code>pyupgrade</code>), o que tornava a configuração pesada e fácil de ignorar.
+      </p>
+
+      <h3>A solução: ruff</h3>
+      <p>
+        O <strong><code>ruff</code></strong> é um linter e formatador ultrarrápido escrito em Rust que substitui todas essas ferramentas de uma vez. Ele lê suas regras direto do <code>pyproject.toml</code>, detecta bugs sutis (como variáveis não usadas, exceções genéricas e valores mutáveis em argumentos) e formata o código automaticamente em milissegundos.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>pyproject.toml (seção do ruff)</span>
+          <span>TOML</span>
+        </div>
+        <pre><code>[tool.ruff]
+line-length = <span class="num">88</span>
+target-version = <span class="str">"py312"</span>
+
+[tool.ruff.lint]
+<span class="cm"># E/F: erros básicos, I: ordem de imports, B: flake8-bugbear (bugs comuns), UP: sintaxe moderna</span>
+select = [<span class="str">"E"</span>, <span class="str">"F"</span>, <span class="str">"I"</span>, <span class="str">"B"</span>, <span class="str">"UP"</span>]</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>Terminal — Verificando e corrigindo</span>
+          <span>Bash</span>
+        </div>
+        <pre><code><span class="cm"># Verifica problemas e aplica correções seguras automaticamente</span>
+uv run ruff check --fix .
+
+<span class="cm"># Formata todo o código no padrão consistente</span>
+uv run ruff format .</code></pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: TIPAGEM ESTÁTICA -->
+    <section class="section theme-purple">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <h2 class="section-title">3. Contratos de Dados: Tipagem Estática</h2>
+      </div>
+
+      <div class="callout callout-problem">
+        <span class="callout-label">Cenário Real — O que quebra</span>
+        Uma função <code>buscar_cliente(id)</code> retorna um dicionário quando encontra o cliente ou <code>None</code> quando não encontra. Três arquivos depois, você escreve <code>cliente["email"].lower()</code>. O código roda normalmente nos seus testes manuais — até que um cliente inexistente acessa o sistema em produção e derruba a requisição com <code>TypeError: 'NoneType' object is not subscriptable</code>.
+      </div>
+
+      <h3>Por que quebra?</h3>
+      <p>
+        Python é dinamicamente tipado: o interpretador só descobre que um valor não tem o formato esperado no exato instante em que aquela linha é executada. Se um caminho do código raramente roda, o bug fica escondido esperando o pior momento.
+      </p>
+
+      <h3>A solução: Type Hints + Verificador Estático (Pyright / Mypy)</h3>
+      <p>
+        Anotações de tipo (PEP 484) não mudam a velocidade do Python em execução, mas permitem que ferramentas como <strong><code>pyright</code></strong> ou <strong><code>mypy</code></strong> analisem todo o código <em>antes</em> de executá-lo. Se uma função pode retornar <code>Cliente | None</code>, o verificador te obriga a tratar o caso <code>None</code> antes de acessar <code>.email</code>.
+      </p>
+
+      <div class="diagram-card">
+        <div class="diagram-title">Tipagem Dinâmica vs. Verificação Estática</div>
+        <svg viewBox="0 0 720 185" role="img" aria-label="Comparação entre falha em produção sem tipagem e bloqueio antes da execução com verificador estático">
+          <defs>
+            <marker id="arr-b2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3767A8"/>
+            </marker>
+            <marker id="arr-r2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#B83A31"/>
+            </marker>
+            <marker id="arr-s2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8A6A3F"/>
+            </marker>
+          </defs>
+
+          <!-- Top Row: Without typing -->
+          <rect x="16" y="18" width="185" height="58" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="108" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3767A8">buscar_cliente(99)</text>
+          <text x="108" y="60" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">retorna None sem aviso</text>
+
+          <line x1="201" y1="47" x2="256" y2="47" stroke="#3767A8" stroke-width="1.5" marker-end="url(#arr-b2)"/>
+
+          <rect x="260" y="18" width="185" height="58" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="352" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3767A8">cliente.email</text>
+          <text x="352" y="60" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">passa direto para produção</text>
+
+          <line x1="445" y1="47" x2="496" y2="47" stroke="#B83A31" stroke-width="1.5" marker-end="url(#arr-r2)"/>
+
+          <rect x="500" y="18" width="204" height="58" rx="4" fill="#FDF3F2" stroke="#B83A31" stroke-width="1.5"/>
+          <text x="602" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#B83A31">AttributeError</text>
+          <text x="602" y="60" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#7A231D">Quebra na mão do usuário</text>
+
+          <!-- Bottom Row: With typing -->
+          <rect x="16" y="106" width="185" height="58" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="108" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3767A8">-&gt; Cliente | None</text>
+          <text x="108" y="148" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">contrato explícito</text>
+
+          <line x1="201" y1="135" x2="256" y2="135" stroke="#3767A8" stroke-width="1.5" marker-end="url(#arr-b2)"/>
+
+          <rect x="260" y="106" width="185" height="58" rx="4" fill="#FDF3F2" stroke="#B83A31" stroke-width="1.5"/>
+          <text x="352" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#B83A31">Pyright bloqueia</text>
+          <text x="352" y="148" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#7A231D">"email" não existe em None</text>
+
+          <line x1="445" y1="135" x2="496" y2="135" stroke="#8A6A3F" stroke-width="1.5" marker-end="url(#arr-s2)"/>
+
+          <rect x="500" y="106" width="204" height="58" rx="4" fill="#FCFAF7" stroke="#8A6A3F" stroke-width="1.5"/>
+          <text x="602" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8A6A3F">if cliente is None:</text>
+          <text x="602" y="148" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#8A6A3F">Tratado antes de rodar</text>
+        </svg>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>clientes.py</span>
+          <span>Python 3.12+</span>
+        </div>
+        <pre><code><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+@dataclass(frozen=<span class="kw">True</span>)
+<span class="kw">class</span> <span class="fn">Cliente</span>:
+    id: int
+    email: str
+
+<span class="kw">def</span> <span class="fn">buscar_cliente</span>(cliente_id: int) -&gt; Cliente | <span class="kw">None</span>:
+    banco = {<span class="num">1</span>: Cliente(id=<span class="num">1</span>, email=<span class="str">"ana@empresa.com"</span>)}
+    <span class="kw">return</span> banco.get(cliente_id)
+
+<span class="kw">def</span> <span class="fn">obter_email</span>(cliente_id: int) -&gt; str:
+    cliente = buscar_cliente(cliente_id)
+    <span class="kw">if</span> cliente <span class="kw">is None</span>:
+        <span class="kw">raise</span> ValueError(<span class="str">f"Cliente {cliente_id} não encontrado"</span>)
+    <span class="kw">return</span> cliente.email.lower()</code></pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: PYTEST -->
+    <section class="section theme-green">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <h2 class="section-title">4. Comportamento Garantido: pytest</h2>
+      </div>
+
+      <div class="callout callout-problem">
+        <span class="callout-label">Cenário Real — O que quebra</span>
+        Você ajusta a regra de desconto para clientes VIP. O código está limpo, formatado pelo <code>ruff</code> e aprovado pelo <code>pyright</code>. Mas sem querer você inverteu um sinal <code>&gt;=</code> para <code>&gt;</code>, e agora pedidos de exatamente R$ 100 não recebem desconto.
+      </div>
+
+      <h3>Por que quebra?</h3>
+      <p>
+        Linters e verificadores de tipo garantem <em>forma</em> e <em>contratos</em>, mas não sabem qual é a regra de negócio do seu sistema. Testar manualmente no terminal funciona enquanto o projeto tem 2 funções; com 50 funções, você invariavelmente esquece de retestar casos antigos.
+      </p>
+
+      <h3>A solução: pytest</h3>
+      <p>
+        O <strong><code>pytest</code></strong> transforma suas regras de negócio em verificações executáveis usando <code>assert</code> puro do Python. Com <code>@pytest.mark.parametrize</code>, você testa múltiplos cenários de borda em uma única função, e com <code>pytest.raises</code>, garante que erros esperados realmente acontecem.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>tests/test_desconto.py</span>
+          <span>Python</span>
+        </div>
+        <pre><code><span class="kw">import</span> pytest
+<span class="kw">from</span> faturamento <span class="kw">import</span> aplicar_desconto
+
+@pytest.mark.parametrize(
+    (<span class="str">"valor"</span>, <span class="str">"percentual"</span>, <span class="str">"esperado"</span>),
+    [
+        (<span class="num">100.0</span>, <span class="num">10</span>, <span class="num">90.0</span>),
+        (<span class="num">100.0</span>, <span class="num">0</span>, <span class="num">100.0</span>),
+        (<span class="num">250.0</span>, <span class="num">20</span>, <span class="num">200.0</span>),
+    ],
+)
+<span class="kw">def</span> <span class="fn">test_aplicar_desconto_valido</span>(valor: float, percentual: int, esperado: float) -&gt; <span class="kw">None</span>:
+    <span class="kw">assert</span> aplicar_desconto(valor, percentual) == esperado
+
+<span class="kw">def</span> <span class="fn">test_rejeita_desconto_negativo</span>() -&gt; <span class="kw">None</span>:
+    <span class="kw">with</span> pytest.raises(ValueError, match=<span class="str">"negativo"</span>):
+        aplicar_desconto(<span class="num">100.0</span>, -<span class="num">5</span>)</code></pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: TUDO JUNTO -->
+    <section class="section theme-teal">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        </span>
+        <h2 class="section-title">5. A Rotina Completa em 4 Comandos</h2>
+      </div>
+
+      <p>
+        Quando as cinco peças estão configuradas juntas, validar qualquer alteração antes de um commit leva poucos segundos:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>Checklist antes de qualquer commit</span>
+          <span>Bash</span>
+        </div>
+        <pre><code>uv sync               <span class="cm"># 1. Garante ambiente idêntico ao uv.lock</span>
+uv run ruff check .   <span class="cm"># 2. Checa lint e bugs mecânicos</span>
+uv run pyright        <span class="cm"># 3. Valida contratos de tipo</span>
+uv run pytest         <span class="cm"># 4. Valida regras de negócio</span></code></pre>
+      </div>
+    </section>
+
+    <!-- 3. KEY IDEA -->
+    <aside class="key-idea" aria-label="Ideia Principal">
+      <div class="key-idea-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Key Idea
+      </div>
+      <p>
+        Essas cinco ferramentas não são burocracia: cada uma elimina uma classe inteira de falhas antes do deploy. <strong>pyproject.toml + uv</strong> garantem que o ambiente é idêntico; <strong>ruff</strong> garante consistência e limpa erros mecânicos; <strong>tipagem estática</strong> garante que os dados respeitam contratos; e <strong>pytest</strong> garante que a lógica de negócio continua certa quando você altera o código.
+      </p>
+    </aside>
+
+    <!-- 4. TERMS -->
+    <section class="section theme-purple">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <h2 class="section-title">Terms</h2>
+      </div>
+
+      <div class="terms-grid">
+        <div class="term-card">
+          <div class="term-name">Lockfile (uv.lock)</div>
+          <p class="term-def">Arquivo gerado automaticamente que registra a versão exata e o hash criptográfico de cada pacote e subdependência, garantindo instalações idênticas em qualquer máquina.</p>
+        </div>
+        <div class="term-card">
+          <div class="term-name">Análise Estática</div>
+          <p class="term-def">Inspeção automática do código-fonte sem executá-lo. Tanto o <code>ruff</code> (estilo/bugs) quanto o <code>pyright</code> (tipos) fazem análise estática.</p>
+        </div>
+        <div class="term-card">
+          <div class="term-name">Type Hint (PEP 484)</div>
+          <p class="term-def">Anotação opcional na sintaxe do Python que declara os tipos esperados de parâmetros, variáveis e retornos de função para ferramentas de verificação e editores.</p>
+        </div>
+        <div class="term-card">
+          <div class="term-name">Teste de Regressão</div>
+          <p class="term-def">Teste automatizado que confirma que uma alteração nova não quebrou um comportamento que já funcionava anteriormente.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CHECK (QUIZ INTERATIVO) -->
+    <section class="section theme-sand">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+        <h2 class="section-title">Check</h2>
+      </div>
+
+      <div class="quiz-item" data-quiz="1">
+        <p class="quiz-q">1. Um colega clonou seu repositório e o código quebrou por causa de uma atualização recente em uma subdependência. Qual dupla evita esse problema?</p>
+        <div class="quiz-options">
+          <button type="button" class="quiz-btn" data-correct="false">A) ruff check e ruff format</button>
+          <button type="button" class="quiz-btn" data-correct="true">B) pyproject.toml e uv.lock (gerenciado pelo uv)</button>
+          <button type="button" class="quiz-btn" data-correct="false">C) pytest e pyright</button>
+        </div>
+        <div class="quiz-feedback" role="status" aria-live="polite">
+          <strong>Explicação:</strong> O <code>pyproject.toml</code> declara suas dependências diretas, enquanto o <code>uv.lock</code> trava a versão exata de cada subdependência. Com <code>uv sync</code>, todos instalam exatamente a mesma árvore de pacotes.
+        </div>
+      </div>
+
+      <div class="quiz-item" data-quiz="2">
+        <p class="quiz-q">2. Se um projeto já passa com zero erros no Pyright (tipagem estática estrita), ainda é necessário escrever testes com pytest?</p>
+        <div class="quiz-options">
+          <button type="button" class="quiz-btn" data-correct="false">A) Não, porque a tipagem estática garante que a lógica matemática e de negócio está correta.</button>
+          <button type="button" class="quiz-btn" data-correct="true">B) Sim, porque a tipagem valida os tipos de dados, mas não verifica se a regra de negócio produz o resultado esperado.</button>
+          <button type="button" class="quiz-btn" data-correct="false">C) Apenas se o projeto não estiver usando ruff.</button>
+        </div>
+        <div class="quiz-feedback" role="status" aria-live="polite">
+          <strong>Explicação:</strong> Uma função que soma <code>10 + 10</code> e retorna <code>25</code> continua retornando um <code>int</code> válido para o verificador de tipos. Somente o <code>pytest</code> valida o comportamento real da regra de negócio.
+        </div>
+      </div>
+
+      <div class="quiz-item" data-quiz="3">
+        <p class="quiz-q">3. Qual é a principal vantagem de usar <code>@pytest.mark.parametrize</code> em um arquivo de teste?</p>
+        <div class="quiz-options">
+          <button type="button" class="quiz-btn" data-correct="true">A) Executar a mesma função de teste com vários conjuntos de entradas e saídas esperadas sem duplicar código.</button>
+          <button type="button" class="quiz-btn" data-correct="false">B) Substituir as anotações de tipo do Python em tempo de execução.</button>
+          <button type="button" class="quiz-btn" data-correct="false">C) Formatar automaticamente o código antes de rodar os testes.</button>
+        </div>
+        <div class="quiz-feedback" role="status" aria-live="polite">
+          <strong>Explicação:</strong> O <code>parametrize</code> permite listar vários casos de teste (incluindo casos de borda) como uma tabela de entradas e saídas esperadas, reportando cada cenário individualmente se falhar.
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SOURCES -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-icon" style="color:#4A5D72;background:#F5F7F9;border-color:#E3E8ED;" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <h2 class="section-title" style="color:#1B2632;">Sources</h2>
+      </div>
+      <ul class="sources-list">
+        <li>Python Enhancement Proposals — <a href="https://peps.python.org/pep-0518/" target="_blank" rel="noopener">PEP 518</a> e <a href="https://peps.python.org/pep-0621/" target="_blank" rel="noopener">PEP 621</a> (Especificação do <code>pyproject.toml</code>).</li>
+        <li>Python Enhancement Proposals — <a href="https://peps.python.org/pep-0484/" target="_blank" rel="noopener">PEP 484</a> (Type Hints).</li>
+        <li>Astral — <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">Documentação oficial do uv</a>.</li>
+        <li>Astral — <a href="https://docs.astral.sh/ruff/" target="_blank" rel="noopener">Documentação oficial do Ruff</a>.</li>
+        <li>pytest — <a href="https://docs.pytest.org/" target="_blank" rel="noopener">Documentação oficial do pytest</a>.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const quizItems = document.querySelectorAll('.quiz-item');
+
+      quizItems.forEach((item) => {
+        const buttons = item.querySelectorAll('.quiz-btn');
+        const feedback = item.querySelector('.quiz-feedback');
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (item.dataset.answered === 'true') return;
+            item.dataset.answered = 'true';
+
+            const isCorrect = btn.dataset.correct === 'true';
+
+            buttons.forEach((b) => {
+              b.disabled = true;
+              if (b.dataset.correct === 'true') {
+                b.classList.add('is-correct');
+              }
+            });
+
+            if (!isCorrect) {
+              btn.classList.add('is-wrong');
+              feedback.classList.add('wrong', 'visible');
+            } else {
+              feedback.classList.add('correct', 'visible');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

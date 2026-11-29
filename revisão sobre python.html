@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revisão Essencial de Python: O Modelo Mental da Linguagem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700&family=Oxanium:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-secondary: #F5F7F9;
+      --text-main: #1B2632;
+      --text-secondary: #263444;
+      --text-muted: #4A5D72;
+      --border: #E3E8ED;
+      --sand-bg: #FCFAF7;
+      --sand-accent: #8A6A3F;
+
+      --blue: #3767A8;
+      --blue-soft: #F3F7FC;
+      --amber: #B87A12;
+      --amber-soft: #FDF8EE;
+      --purple: #5A4BD1;
+      --purple-soft: #F5F3FE;
+      --green: #2F8A5B;
+      --green-soft: #F1F9F5;
+      --teal: #0E7C86;
+      --teal-soft: #F0F9FA;
+      --red: #B83A31;
+      --red-soft: #FDF3F2;
+
+      --code-bg: #161E27;
+      --code-text: #E6EDF3;
+      --code-muted: #8B9BB0;
+      --code-kw: #79C0FF;
+      --code-str: #A5D6FF;
+      --code-fn: #D2A8FF;
+      --code-num: #FFA657;
+
+      --radius: 4px;
+      --font-sans: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Oxanium', 'Onest', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      color: var(--text-main);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      line-height: 1.7;
+      color: var(--text-secondary);
+      padding: 48px 16px 80px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .lesson-header {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .lesson-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: clamp(1.85rem, 4vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .lesson-promise {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 68ch;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 52px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+    }
+
+    /* Section Color Themes */
+    .theme-blue .section-icon { color: var(--blue); background: var(--blue-soft); border-color: #D2E1F3; }
+    .theme-blue .section-title { color: var(--blue); }
+
+    .theme-amber .section-icon { color: var(--amber); background: var(--amber-soft); border-color: #F2DEC0; }
+    .theme-amber .section-title { color: var(--amber); }
+
+    .theme-purple .section-icon { color: var(--purple); background: var(--purple-soft); border-color: #DDD7FA; }
+    .theme-purple .section-title { color: var(--purple); }
+
+    .theme-green .section-icon { color: var(--green); background: var(--green-soft); border-color: #CBE8D9; }
+    .theme-green .section-title { color: var(--green); }
+
+    .theme-teal .section-icon { color: var(--teal); background: var(--teal-soft); border-color: #C7E8EB; }
+    .theme-teal .section-title { color: var(--teal); }
+
+    .theme-sand .section-icon { color: var(--sand-accent); background: var(--sand-bg); border-color: #E8DEC8; }
+    .theme-sand .section-title { color: var(--sand-accent); }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin: 24px 0 8px;
+    }
+
+    p {
+      margin-bottom: 14px;
+    }
+
+    ul, ol {
+      margin: 0 0 16px 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 5px;
+      color: var(--text-main);
+    }
+
+    /* Callouts */
+    .callout {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: var(--radius);
+      background: var(--bg-secondary);
+      padding: 16px 18px;
+      margin: 20px 0;
+    }
+
+    .callout-problem {
+      border-left-color: var(--red);
+      background: var(--red-soft);
+      border-color: #F0D4D1;
+    }
+
+    .callout-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .callout-problem .callout-label { color: var(--red); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Code Blocks */
+    .code-block {
+      background: var(--code-bg);
+      border-radius: var(--radius);
+      margin: 18px 0 22px;
+      overflow: hidden;
+      border: 1px solid #263444;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #1D2733;
+      border-bottom: 1px solid #2A3746;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--code-muted);
+    }
+
+    .code-block pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--code-text);
+    }
+
+    .code-block code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .kw { color: var(--code-kw); }
+    .str { color: var(--code-str); }
+    .fn { color: var(--code-fn); }
+    .cm { color: var(--code-muted); }
+    .num { color: var(--code-num); }
+
+    /* Diagrams */
+    .diagram-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px 14px;
+      margin: 22px 0;
+    }
+
+    .diagram-title {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .diagram-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .diagram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Key Idea */
+    .key-idea {
+      background: var(--sand-bg);
+      border: 1px solid #E5DAC3;
+      border-left: 3px solid var(--sand-accent);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin: 40px 0;
+    }
+
+    .key-idea-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sand-accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .key-idea p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Terms */
+    .terms-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .term-card {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--purple);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      background: var(--bg);
+    }
+
+    .term-name {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--purple);
+      margin-bottom: 4px;
+    }
+
+    .term-def {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Interactive Check (Quiz) */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      background: var(--bg);
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-btn {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .quiz-btn:hover:not(:disabled) {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+    }
+
+    .quiz-btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .quiz-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .quiz-btn.is-correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #1A5235;
+      font-weight: 600;
+      opacity: 1;
+    }
+
+    .quiz-btn.is-wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #7A231D;
+      opacity: 1;
+    }
+
+    .quiz-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+    }
+
+    .quiz-feedback.visible {
+      display: block;
+    }
+
+    .quiz-feedback.correct {
+      background: var(--green-soft);
+      border-color: #BFE3D0;
+      color: #1A5235;
+    }
+
+    .quiz-feedback.wrong {
+      background: var(--red-soft);
+      border-color: #EFCAC7;
+      color: #7A231D;
+    }
+
+    /* Sources */
+    .sources-list {
+      list-style: none;
+      margin-left: 0;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .sources-list li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .sources-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--border);
+    }
+
+    .sources-list a {
+      color: var(--blue);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .sources-list a:hover {
+      border-bottom-color: var(--blue);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        padding: 0;
+        color: #000000;
+        background: #FFFFFF;
+      }
+
+      .container {
+        max-width: 100%;
+      }
+
+      .section, .quiz-item, .diagram-card, .code-block, .key-idea {
+        break-inside: avoid;
+      }
+
+      .code-block {
+        background: #F5F7F9 !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+
+      .code-header {
+        background: #E9EEF4 !important;
+        color: #1B2632 !important;
+        border-bottom: 1px solid #CBD5E1 !important;
+      }
+
+      .code-block pre, .kw, .str, .fn, .cm, .num {
+        color: #1B2632 !important;
+      }
+
+      .quiz-btn[data-correct="true"] {
+        background: #F1F9F5 !important;
+        border-color: #2F8A5B !important;
+        font-weight: 700 !important;
+      }
+
+      .quiz-btn[data-correct="true"]::after {
+        content: "  [RESPOSTA CORRETA]";
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: #2F8A5B;
+      }
+
+      .quiz-feedback {
+        display: block !important;
+        background: #FCFAF7 !important;
+        border-color: #8A6A3F !important;
+        color: #1B2632 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+
+    <!-- 1. TÍTULO E INTRODUÇÃO -->
+    <header class="lesson-header">
+      <span class="lesson-kicker">Revisão Estruturada — Fundamentos Sólidos</span>
+      <h1>Revisão sobre Python: O Modelo Mental da Linguagem</h1>
+      <p class="lesson-promise">
+        Ao final desta revisão, você terá clareza sobre os quatro pilares que governam quase todo bug e decisão de design em Python: referências e mutabilidade, escolha de estruturas de dados, escopo de funções e avaliação preguiçosa com geradores.
+      </p>
+    </header>
+
+    <!-- 0. MAPA DO MUNDO -->
+    <section class="section theme-blue">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        </span>
+        <h2 class="section-title">0. O Mapa do Mundo: Como o Python Executa seu Código</h2>
+      </div>
+
+      <p>
+        Em Python, tudo é um objeto na memória — números, listas, funções e até módulos. Variáveis não são "caixas" que guardam valores; são <strong>etiquetas (referências)</strong> apontando para objetos. Entender essa única camada explica 80% do comportamento da linguagem.
+      </p>
+
+      <div class="diagram-card">
+        <div class="diagram-title">Ciclo de Execução: Código-Fonte até Objetos na Memória</div>
+        <svg viewBox="0 0 720 190" role="img" aria-label="Fluxo do código Python passando por bytecode, CPython VM, referências na pilha e objetos na heap, com retorno de resultado">
+          <defs>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3767A8"/>
+            </marker>
+            <marker id="arr-sand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8A6A3F"/>
+            </marker>
+          </defs>
+
+          <!-- Box 1 -->
+          <rect x="16" y="34" width="132" height="68" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="82" y="62" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#3767A8">app.py</text>
+          <text x="82" y="80" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">Código-fonte</text>
+
+          <line x1="148" y1="68" x2="184" y2="68" stroke="#3767A8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+          <!-- Box 2 -->
+          <rect x="188" y="34" width="144" height="68" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="260" y="62" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#3767A8">Bytecode (.pyc)</text>
+          <text x="260" y="80" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">Instruções da VM</text>
+
+          <line x1="332" y1="68" x2="368" y2="68" stroke="#3767A8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+          <!-- Box 3 -->
+          <rect x="372" y="34" width="150" height="68" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="447" y="62" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#3767A8">Nomes (Stack)</text>
+          <text x="447" y="80" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#4A5D72">Referências locais</text>
+
+          <line x1="522" y1="68" x2="558" y2="68" stroke="#8A6A3F" stroke-width="1.5" marker-end="url(#arr-sand)"/>
+
+          <!-- Box 4 -->
+          <rect x="562" y="34" width="142" height="68" rx="4" fill="#FCFAF7" stroke="#8A6A3F" stroke-width="1.5"/>
+          <text x="633" y="62" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8A6A3F">Objetos (Heap)</text>
+          <text x="633" y="80" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#8A6A3F">Valor + Tipo + ID</text>
+
+          <!-- Bottom note -->
+          <rect x="16" y="128" width="688" height="42" rx="4" fill="#F5F7F9" stroke="#E3E8ED" stroke-width="1"/>
+          <text x="360" y="153" text-anchor="middle" font-family="Onest, sans-serif" font-size="11" fill="#263444">Todo objeto carrega três atributos imutáveis em vida: identidade (id), tipo (type) e valor (que pode ou não ser mutável).</text>
+        </svg>
+        <div class="diagram-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#3767A8;"></span>Compilação e resolução de nomes</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#8A6A3F;"></span>Objetos alocados e retornados</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 1: REFERÊNCIAS E MUTABILIDADE -->
+    <section class="section theme-amber">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <h2 class="section-title">1. Referências e Mutabilidade</h2>
+      </div>
+
+      <div class="callout callout-problem">
+        <span class="callout-label">Cenário Real — O que quebra</span>
+        Você copia a lista de preços para aplicar um desconto temporário: <code>precos_promo = precos_base</code> e altera o primeiro item. Sem perceber, você também corrompeu <code>precos_base</code> no sistema inteiro.
+      </div>
+
+      <h3>Por que quebra?</h3>
+      <p>
+        A atribuição <code>=</code> em Python <strong>nunca copia dados</strong>; ela apenas cria uma segunda etiqueta apontando para o mesmo objeto na memória. Como <code>list</code> é um tipo <strong>mutável</strong>, alterar o objeto através de uma etiqueta muda o que todas as outras etiquetas enxergam.
+      </p>
+
+      <div class="diagram-card">
+        <div class="diagram-title">Aliasing de Lista Mutável vs. Cópia Independente</div>
+        <svg viewBox="0 0 720 175" role="img" aria-label="Comparação entre duas variáveis apontando para a mesma lista causando efeito colateral em vermelho versus cópia independente">
+          <defs>
+            <marker id="arr-b1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3767A8"/>
+            </marker>
+            <marker id="arr-r1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#B83A31"/>
+            </marker>
+            <marker id="arr-s1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8A6A3F"/>
+            </marker>
+          </defs>
+
+          <!-- Left: Aliasing -->
+          <text x="175" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#B83A31">precos_promo = precos_base (Aliasing)</text>
+
+          <rect x="20" y="38" width="115" height="36" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="77" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3767A8">precos_base</text>
+
+          <rect x="20" y="96" width="115" height="36" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="77" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3767A8">precos_promo</text>
+
+          <line x1="135" y1="56" x2="198" y2="78" stroke="#B83A31" stroke-width="1.5" marker-end="url(#arr-r1)"/>
+          <line x1="135" y1="114" x2="198" y2="92" stroke="#B83A31" stroke-width="1.5" marker-end="url(#arr-r1)"/>
+
+          <rect x="202" y="54" width="136" height="62" rx="4" fill="#FDF3F2" stroke="#B83A31" stroke-width="1.5"/>
+          <text x="270" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#B83A31">[80, 200]</text>
+          <text x="270" y="100" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" fill="#7A231D">Mesmo objeto alterado</text>
+
+          <!-- Divider -->
+          <line x1="360" y1="16" x2="360" y2="155" stroke="#E3E8ED" stroke-width="1" stroke-dasharray="4 4"/>
+
+          <!-- Right: Copy -->
+          <text x="540" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8A6A3F">precos_promo = precos_base.copy()</text>
+
+          <rect x="385" y="38" width="115" height="36" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="442" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3767A8">precos_base</text>
+
+          <rect x="385" y="96" width="115" height="36" rx="4" fill="#F3F7FC" stroke="#3767A8" stroke-width="1.5"/>
+          <text x="442" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3767A8">precos_promo</text>
+
+          <line x1="500" y1="56" x2="554" y2="56" stroke="#8A6A3F" stroke-width="1.5" marker-end="url(#arr-s1)"/>
+          <line x1="500" y1="114" x2="554" y2="114" stroke="#8A6A3F" stroke-width="1.5" marker-end="url(#arr-s1)"/>
+
+          <rect x="558" y="38" width="136" height="36" rx="4" fill="#FCFAF7" stroke="#8A6A3F" stroke-width="1.5"/>
+          <text x="626" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8A6A3F">[100, 200]</text>
+
+          <rect x="558" y="96" width="136" height="36" rx="4" fill="#FCFAF7" stroke="#8A6A3F" stroke-width="1.5"/>
+          <text x="626" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8A6A3F">[80, 200]</text>
+        </svg>
+      </div>
+
+      <h3>A solução</h3>
+      <p>
+        Use <code>.copy()</code> (ou <code>copy.deepcopy()</code> para estruturas aninhadas) quando precisar modificar uma coleção sem afetar a original, e prefira tipos imutáveis (<code>tuple</code>, <code>str</code>, <code>frozenset</code>, <code>@dataclass(frozen=True)</code>) para dados que não deveriam mudar.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>mutabilidade.py</span>
+          <span>Python</span>
+        </div>
+        <pre><code><span class="cm"># Armadilha clássica: argumento padrão mutável é criado UMA única vez</span>
+<span class="kw">def</span> <span class="fn">registrar_erro_ruim</span>(msg: str, log: list[str] = []) -&gt; list[str]:
+    log.append(msg)
+    <span class="kw">return</span> log
+
+<span class="cm"># Forma correta: usar None como sentinela</span>
+<span class="kw">def</span> <span class="fn">registrar_erro</span>(msg: str, log: list[str] | <span class="kw">None</span> = <span class="kw">None</span>) -&gt; list[str]:
+    <span class="kw">if</span> log <span class="kw">is None</span>:
+        log = []
+    log.append(msg)
+    <span class="kw">return</span> log</code></pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: ESTRUTURAS DE DADOS -->
+    <section class="section theme-teal">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </span>
+        <h2 class="section-title">2. Estruturas de Dados e Complexidade</h2>
+      </div>
+
+      <div class="callout callout-problem">
+        <span class="callout-label">Cenário Real — O que quebra</span>
+        Um script verifica se 50.000 CPFs recebidos estão em uma lista de 50.000 CPFs bloqueados usando <code>if cpf in bloqueados:</code>. O código que rodava em 0,01s com 100 itens passa a demorar vários minutos.
+      </div>
+
+      <h3>Por que quebra?</h3>
+      <p>
+        Buscar um item em uma <code>list</code> exige varrer elemento por elemento (complexidade linear <code>O(n)</code>). Fazer isso dentro de um loop de <code>n</code> itens transforma o algoritmo em quadrático (<code>O(n²)</code>). Já <code>set</code> e <code>dict</code> usam tabelas hash, encontrando itens em tempo constante médio (<code>O(1)</code>).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Estrutura</th>
+              <th>Mutável?</th>
+              <th>Busca (<code>in</code>)</th>
+              <th>Quando usar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>list</code></td>
+              <td>Sim</td>
+              <td><code>O(n)</code></td>
+              <td>Sequência ordenada onde posição e duplicatas importam.</td>
+            </tr>
+            <tr>
+              <td><code>tuple</code></td>
+              <td>Não</td>
+              <td><code>O(n)</code></td>
+              <td>Registros fixos (ex: coordenadas, retorno múltiplo) e chaves de dict.</td>
+            </tr>
+            <tr>
+              <td><code>set</code></td>
+              <td>Sim</td>
+              <td><code>O(1)</code></td>
+              <td>Itens únicos, remoção de duplicatas e testes rápidos de pertinência.</td>
+            </tr>
+            <tr>
+              <td><code>dict</code></td>
+              <td>Sim</td>
+              <td><code>O(1)</code></td>
+              <td>Mapeamento chave → valor (preserva ordem de inserção desde Python 3.7).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>busca_rapida.py</span>
+          <span>Python</span>
+        </div>
+        <pre><code><span class="cm"># Converte uma única vez para set: O(n) + buscas em O(1)</span>
+bloqueados_set = set(cpfs_bloqueados)
+autorizados = [cpf <span class="kw">for</span> cpf <span class="kw">in</span> recebidos <span class="kw">if</span> cpf <span class="kw">not in</span> bloqueados_set]</code></pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: FUNÇÕES, ESCOPO E LEGB -->
+    <section class="section theme-purple">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </span>
+        <h2 class="section-title">3. Funções, Escopo (LEGB) e Desempacotamento</h2>
+      </div>
+
+      <div class="callout callout-problem">
+        <span class="callout-label">Cenário Real — O que quebra</span>
+        Você define <code>taxa = 0.1</code> no topo do arquivo e cria uma função que tenta ler e atualizar <code>taxa = taxa + 0.05</code>. Ao executar, o Python lança <code>UnboundLocalError</code> — mesmo a variável existindo logo acima.
+      </div>
+
+      <h3>Por que quebra?</h3>
+      <p>
+        Python resolve nomes seguindo a regra <strong>LEGB</strong> (<em>Local → Enclosing → Global → Built-in</em>). Porém, se existe qualquer atribuição (<code>taxa = ...</code>) dentro da função, o compilador marca <code>taxa</code> como <strong>local</strong> para a função inteira antes mesmo de executá-la. Tentar lê-la antes de atribuir falha.
+      </p>
+
+      <h3>A solução</h3>
+      <p>
+        Evite mutar estado global. Passe os dados como parâmetros e retorne o novo valor — funções puras são mais fáceis de testar e reutilizar. Combine isso com <code>*args</code>, <code>**kwargs</code> e argumentos somente-nomeados (após <code>*</code>) para assinaturas claras.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>funcoes_limpas.py</span>
+          <span>Python</span>
+        </div>
+        <pre><code><span class="cm"># O '*' obriga quem chama a nomear 'taxa', evitando erros de ordem</span>
+<span class="kw">def</span> <span class="fn">calcular_total</span>(subtotal: float, *, taxa: float = <span class="num">0.1</span>) -&gt; float:
+    <span class="kw">return</span> subtotal * (<span class="num">1</span> + taxa)
+
+total = calcular_total(<span class="num">200.0</span>, taxa=<span class="num">0.15</span>)  <span class="cm"># Explícito e legível</span></code></pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: GERADORES E CONTEXT MANAGERS -->
+    <section class="section theme-green">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </span>
+        <h2 class="section-title">4. Geradores e Context Managers (with)</h2>
+      </div>
+
+      <div class="callout callout-problem">
+        <span class="callout-label">Cenário Real — O que quebra</span>
+        Você lê um arquivo de log de 4 GB com <code>linhas = open("app.log").readlines()</code> para contar quantas linhas contêm <code>"ERROR"</code>. O processo consome toda a RAM e é encerrado pelo sistema operacional, além de deixar o arquivo aberto se ocorrer uma exceção.
+      </div>
+
+      <h3>Por que quebra?</h3>
+      <p>
+        <code>readlines()</code> carrega o arquivo inteiro na memória de uma vez (avaliação ansiosa). E abrir arquivos sem <code>with</code> depende de você lembrar de chamar <code>.close()</code> mesmo quando um erro interrompe o código no meio.
+      </p>
+
+      <h3>A solução: Geradores (yield) + Bloco with</h3>
+      <p>
+        O bloco <code>with</code> (<em>Context Manager</em>) garante o fechamento automático do recurso via métodos <code>__enter__</code> e <code>__exit__</code>. Já um <strong>gerador</strong> (com <code>yield</code> ou expressão geradora) produz um item por vez sob demanda, mantendo o uso de memória constante (<code>O(1)</code>), independente do tamanho do arquivo.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>streaming_logs.py</span>
+          <span>Python</span>
+        </div>
+        <pre><code><span class="kw">from</span> collections.abc <span class="kw">import</span> Iterator
+
+<span class="kw">def</span> <span class="fn">ler_erros</span>(caminho: str) -&gt; Iterator[str]:
+    <span class="kw">with</span> open(caminho, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> arquivo:
+        <span class="kw">for</span> linha <span class="kw">in</span> arquivo:          <span class="cm"># Lê 1 linha por vez</span>
+            <span class="kw">if</span> <span class="str">"ERROR"</span> <span class="kw">in</span> linha:
+                <span class="kw">yield</span> linha.strip()    <span class="cm"># Pausa e entrega sob demanda</span>
+
+total_erros = sum(<span class="num">1</span> <span class="kw">for</span> _ <span class="kw">in</span> ler_erros(<span class="str">"app.log"</span>))</code></pre>
+      </div>
+    </section>
+
+    <!-- 3. KEY IDEA -->
+    <aside class="key-idea" aria-label="Ideia Principal">
+      <div class="key-idea-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Key Idea
+      </div>
+      <p>
+        Escrever bom Python não é decorar centenas de métodos, mas respeitar o modelo mental da linguagem: <strong>variáveis são referências a objetos</strong>, <strong><code>set</code>/<code>dict</code> resolvem buscas em O(1)</strong>, <strong>funções puras evitam surpresas de escopo</strong> e <strong>geradores com <code>with</code> processam grandes volumes com memória constante</strong>.
+      </p>
+    </aside>
+
+    <!-- 4. TERMS -->
+    <section class="section theme-purple">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <h2 class="section-title">Terms</h2>
+      </div>
+
+      <div class="terms-grid">
+        <div class="term-card">
+          <div class="term-name">Aliasing</div>
+          <p class="term-def">Situação em que duas ou mais variáveis apontam para o mesmo objeto na memória. Seguro em objetos imutáveis, mas fonte frequente de bugs em objetos mutáveis.</p>
+        </div>
+        <div class="term-card">
+          <div class="term-name">Regra LEGB</div>
+          <p class="term-def">Ordem em que o Python procura um nome: <strong>L</strong>ocal (função atual), <strong>E</strong>nclosing (função externa), <strong>G</strong>lobal (módulo) e <strong>B</strong>uilt-in (funções nativas como <code>len</code>).</p>
+        </div>
+        <div class="term-card">
+          <div class="term-name">Avaliação Preguiçosa (Lazy Evaluation)</div>
+          <p class="term-def">Estratégia usada por geradores e iteradores em que cada elemento só é calculado no momento em que é solicitado, economizando memória.</p>
+        </div>
+        <div class="term-card">
+          <div class="term-name">Context Manager</div>
+          <p class="term-def">Objeto que implementa <code>__enter__</code> e <code>__exit__</code> para ser usado com <code>with</code>, garantindo abertura e limpeza segura de recursos como arquivos e conexões.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CHECK (QUIZ INTERATIVO) -->
+    <section class="section theme-sand">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+        <h2 class="section-title">Check</h2>
+      </div>
+
+      <div class="quiz-item" data-quiz="1">
+        <p class="quiz-q">1. Qual é o resultado de chamar <code>f(1)</code> e depois <code>f(2)</code> na função <code>def f(x, acc=[]): acc.append(x); return acc</code>?</p>
+        <div class="quiz-options">
+          <button type="button" class="quiz-btn" data-correct="false">A) [1] e depois [2]</button>
+          <button type="button" class="quiz-btn" data-correct="true">B) [1] e depois [1, 2]</button>
+          <button type="button" class="quiz-btn" data-correct="false">C) Lança TypeError na segunda chamada</button>
+        </div>
+        <div class="quiz-feedback" role="status" aria-live="polite">
+          <strong>Explicação:</strong> Valores padrão de argumentos são avaliados uma única vez quando a função é definida (<code>def</code>), não a cada chamada. A mesma lista <code>acc</code> é reaproveitada entre chamadas.
+        </div>
+      </div>
+
+      <div class="quiz-item" data-quiz="2">
+        <p class="quiz-q">2. Você precisa checar milhares de vezes se um ID existe em uma coleção fixa de 100.000 IDs. Qual estrutura entrega a busca mais rápida?</p>
+        <div class="quiz-options">
+          <button type="button" class="quiz-btn" data-correct="false">A) list, porque é indexada por inteiros</button>
+          <button type="button" class="quiz-btn" data-correct="false">B) tuple, porque é imutável</button>
+          <button type="button" class="quiz-btn" data-correct="true">C) set (ou frozenset), porque usa tabela hash com busca média O(1)</button>
+        </div>
+        <div class="quiz-feedback" role="status" aria-live="polite">
+          <strong>Explicação:</strong> Tanto <code>list</code> quanto <code>tuple</code> fazem busca linear <code>O(n)</code>. Um <code>set</code> ou <code>frozenset</code> calcula o hash do ID e verifica a existência em tempo constante médio <code>O(1)</code>.
+        </div>
+      </div>
+
+      <div class="quiz-item" data-quiz="3">
+        <p class="quiz-q">3. Por que usar <code>yield</code> ao processar um arquivo de vários gigabytes em vez de retornar uma <code>list</code>?</p>
+        <div class="quiz-options">
+          <button type="button" class="quiz-btn" data-correct="true">A) Porque entrega um item por vez sob demanda, mantendo o consumo de memória constante</button>
+          <button type="button" class="quiz-btn" data-correct="false">B) Porque o yield executa o arquivo em múltiplas threads automaticamente</button>
+          <button type="button" class="quiz-btn" data-correct="false">C) Porque listas em Python não aceitam strings maiores que 1 MB</button>
+        </div>
+        <div class="quiz-feedback" role="status" aria-live="polite">
+          <strong>Explicação:</strong> Funções com <code>yield</code> retornam um gerador que pausa sua execução a cada item produzido, evitando carregar o arquivo inteiro na memória RAM de uma só vez.
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SOURCES -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-icon" style="color:#4A5D72;background:#F5F7F9;border-color:#E3E8ED;" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <h2 class="section-title" style="color:#1B2632;">Sources</h2>
+      </div>
+      <ul class="sources-list">
+        <li>Python Software Foundation — <a href="https://docs.python.org/3/reference/datamodel.html" target="_blank" rel="noopener">The Python Language Reference: Data Model</a>.</li>
+        <li>Python Software Foundation — <a href="https://docs.python.org/3/reference/executionmodel.html" target="_blank" rel="noopener">Execution Model (Naming and Binding / LEGB)</a>.</li>
+        <li>Python Wiki — <a href="https://wiki.python.org/moin/TimeComplexity" target="_blank" rel="noopener">TimeComplexity of Built-in Data Structures</a>.</li>
+        <li>Python Software Foundation — <a href="https://docs.python.org/3/howto/functional.html#generators" target="_blank" rel="noopener">Functional Programming HOWTO: Generators</a>.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const quizItems = document.querySelectorAll('.quiz-item');
+
+      quizItems.forEach((item) => {
+        const buttons = item.querySelectorAll('.quiz-btn');
+        const feedback = item.querySelector('.quiz-feedback');
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (item.dataset.answered === 'true') return;
+            item.dataset.answered = 'true';
+
+            const isCorrect = btn.dataset.correct === 'true';
+
+            buttons.forEach((b) => {
+              b.disabled = true;
+              if (b.dataset.correct === 'true') {
+                b.classList.add('is-correct');
+              }
+            });
+
+            if (!isCorrect) {
+              btn.classList.add('is-wrong');
+              feedback.classList.add('wrong', 'visible');
+            } else {
+              feedback.classList.add('correct', 'visible');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

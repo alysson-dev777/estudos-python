@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sintaxe Básica e Lógica de Programação</title>
+<style>
+:root{color-scheme:light;--bg:#f5f3eb;--paper:#fffcf4;--ink:#212d28;--muted:#4e5e56;--line:#d2dacf;--accent:#135b46;--soft:#e4efe5;--warn:#76410c;--warm:#faecd5;--code:#142621;--code-text:#f1f7ee;--hero:#15392e;--hero-text:#fff9e9;--radius:18px}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#121c18;--paper:#1b2822;--ink:#f1f4eb;--muted:#bfccc3;--line:#43574c;--accent:#9bdcbb;--soft:#263d32;--warn:#f4cc8e;--warm:#3d3020;--hero:#163b2f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121c18;--paper:#1b2822;--ink:#f1f4eb;--muted:#bfccc3;--line:#43574c;--accent:#9bdcbb;--soft:#263d32;--warn:#f4cc8e;--warm:#3d3020;--hero:#163b2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.skip{position:absolute;z-index:4;top:.5rem;left:.5rem;background:var(--paper);padding:.6rem;transform:translateY(-160%)}
+.skip:focus{transform:none}
+.wrapper{width:min(100% - 2rem,1160px);margin-inline:auto}
+.top{background:var(--paper);border-bottom:1px solid var(--line)}
+.top .wrapper{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:64px}
+.top strong{font-size:.95rem}
+button,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:.45rem .8rem}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.hero{background:var(--hero);color:var(--hero-text);padding:clamp(2.3rem,7vw,5.6rem) 0;border-bottom:5px solid #b8d39e}
+.hero p{color:#dbecdd;margin-bottom:0;max-width:66ch}
+.meta{font-size:.85rem;font-weight:700;letter-spacing:.04em}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.035em;line-height:1.08}
+h1{font-size:clamp(2.25rem,6vw,5.35rem);margin:.55rem 0 1rem;max-width:18ch}
+h2{font-size:clamp(1.85rem,4vw,2.85rem);margin:0 0 .8rem}
+h3{margin:1.35rem 0 .35rem;line-height:1.3}
+p{margin:.6rem 0 .9rem}
+.layout{display:grid;grid-template-columns:195px minmax(0,900px);gap:clamp(1rem,4vw,3.5rem);align-items:start;padding-block:2rem 3rem}
+nav{position:sticky;top:1rem;background:var(--paper);padding:1rem;border:1px solid var(--line);border-radius:var(--radius)}
+nav strong{display:block;margin-bottom:.45rem}
+nav a{display:block;padding:.1rem 0;font-size:.9rem}
+main{min-width:0}
+section{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1rem,4vw,2rem);margin-bottom:1rem;scroll-margin-top:1rem}
+.callout{margin:1rem 0;padding:.8rem 1rem;border-left:4px solid var(--accent);background:var(--soft);border-radius:0 10px 10px 0}
+.callout p{margin:.25rem 0 0}
+.tip{border-left-style:double;border-left-width:7px}
+.warning{background:var(--warm);border-color:var(--warn)}
+.warning strong{color:var(--warn)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+p code,li code,td code{background:var(--soft);padding:.08em .25em;border-radius:4px;overflow-wrap:anywhere}
+pre{margin:.7rem 0;background:var(--code);color:var(--code-text);padding:1rem;border-radius:11px;overflow-x:auto;tab-size:2;line-height:1.58}
+.token-key{color:#a9ddff}.token-string{color:#e9d49b}.token-comment{color:#a6c8b8}.token-number{color:#f6bca6}
+figure{margin:1rem 0}
+svg{display:block;width:100%;max-width:470px;height:auto;margin:auto;font:600 15px system-ui,sans-serif}
+svg .shape{fill:var(--soft);stroke:var(--accent);stroke-width:1.5}
+svg .edge{fill:none;stroke:var(--accent);stroke-width:2}
+svg text{fill:var(--ink)}
+figcaption,.note{color:var(--muted);font-size:.9rem}
+figcaption{text-align:center}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+[role="tab"][aria-selected="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+#copy-button{margin-inline-start:auto}
+.demo{background:var(--soft);padding:1rem;border-radius:12px}
+.demo h3{margin-top:0}
+.demo form{display:flex;flex-wrap:wrap;align-items:end;gap:.8rem}
+.demo input[type=number]{display:block;width:7rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.4rem .55rem}
+.check{display:flex;align-items:center;gap:.4rem;padding:.4rem 0}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+.status{margin:.65rem 0 0;font-weight:600}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+caption{text-align:left;color:var(--muted);margin-bottom:.5rem}
+td,th{vertical-align:top;text-align:left;padding:.65rem;border-bottom:1px solid var(--line);min-width:105px}
+thead{background:var(--soft)}
+li+li{margin-top:.45rem}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:1rem 0;padding:.65rem .85rem}
+legend{font-weight:700;padding:0 .35rem}
+.option{display:flex;align-items:baseline;gap:.55rem;padding:.34rem .25rem}
+.option input{flex:none}
+.feedback{background:var(--soft);border-radius:7px;padding:.5rem .7rem;margin:.4rem 0 0}
+.feedback[data-correct="false"]{background:var(--warm)}
+details{border-top:1px solid var(--line);padding:.6rem 0}
+summary{cursor:pointer;font-weight:700}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:1rem;padding-top:1rem}nav{position:static;display:flex;flex-wrap:wrap;gap:.25rem 1rem}nav strong{flex-basis:100%;margin:0}nav a{padding:.25rem 0}.top .wrapper{min-height:56px}}
+@media(max-width:390px){#copy-button{margin-inline-start:0}td,th{padding:.45rem}}
+</style>
+</head>
+<body>
+<a href="#conteudo" class="skip">Ir para o conteúdo</a>
+<header>
+  <div class="top"><div class="wrapper"><strong>Fundamentos de programação</strong><button id="theme" type="button">Alternar tema</button></div></div>
+  <div class="hero"><div class="wrapper">
+    <div class="meta">Iniciante · JavaScript · 20 min</div>
+    <h1>Sintaxe Básica e Lógica de Programação</h1>
+    <p>Aprenda a transformar uma regra de negócio em código, prever a saída e testar os casos em que o resultado muda.</p>
+  </div></div>
+</header>
+<div class="wrapper layout">
+<nav aria-label="Sumário">
+  <strong>Sumário</strong>
+  <a href="#algoritmo">Da regra ao algoritmo</a>
+  <a href="#sintaxe">Sintaxe essencial</a>
+  <a href="#fluxo">Fluxo de execução</a>
+  <a href="#carrinho">Carrinho na prática</a>
+  <a href="#escolhas">Escolhas de código</a>
+  <a href="#erros">Erros comuns</a>
+  <a href="#pratica">Exercício e quiz</a>
+  <a href="#revisao">Checklist</a>
+</nav>
+<main id="conteudo">
+<section id="algoritmo">
+  <h2>Da regra ao algoritmo</h2>
+  <p>Uma loja oferece 10% de desconto quando o subtotal chega a R$ 100 e o cliente tem um cupom válido. Se o código trocar “e” por “ou”, clientes com pedidos menores podem receber desconto. Se trocar “a partir de” por “acima de”, o pedido de exatamente R$ 100 perde o benefício.</p>
+  <aside class="callout"><strong>Analogia · Fechando uma compra no caixa</strong><p>O caixa soma os produtos, confere o cupom e compara o subtotal com o valor mínimo. Só então calcula quanto cobrar. Um algoritmo descreve essa sequência de decisões. A sintaxe é o conjunto de regras para escrevê-la em uma linguagem.</p></aside>
+  <ol>
+    <li><strong>Entrada.</strong> Preços dos itens e informação sobre a validade do cupom.</li>
+    <li><strong>Processamento.</strong> Somar os preços, conferir as duas condições e calcular o desconto.</li>
+    <li><strong>Saída.</strong> Subtotal, desconto e total a cobrar.</li>
+  </ol>
+  <p>Você só precisa deste navegador para acompanhar a aula. Experimente prever a saída de cada exemplo antes de conferir a resposta.</p>
+</section>
+<section id="sintaxe">
+  <h2>Sintaxe essencial</h2>
+  <p>JavaScript diferencia maiúsculas de minúsculas. Palavras como <code>const</code>, <code>if</code> e <code>return</code> têm funções próprias. As chaves <code>{ }</code> agrupam instruções em blocos.</p>
+  <pre tabindex="0"><code data-highlight>const cliente = "Lia";           // string (texto)
+const precos = [40, 60];         // array (lista de números)
+let subtotal = precos[0];       // number, primeiro item
+subtotal += precos[1];          // soma e guarda o novo valor
+const cupomValido = true;        // boolean (verdadeiro ou falso)
+const elegivel = subtotal >= 100 && cupomValido;
+
+console.log(cliente, subtotal, elegivel); // Lia 100 true</code></pre>
+  <ul>
+    <li><code>const</code> impede reatribuir a variável. <code>let</code> permite reatribuição, como no acumulador <code>subtotal</code>.</li>
+    <li><code>=</code> atribui um valor. <code>===</code> testa igualdade sem conversão de tipo. <code>100 === "100"</code> resulta em <code>false</code>.</li>
+    <li><code>&gt;=</code> inclui o limite. <code>&amp;&amp;</code> exige as duas condições, <code>||</code> aceita pelo menos uma e <code>!</code> inverte um valor booleano.</li>
+    <li><code>precos[0]</code> acessa o primeiro item da lista. <code>//</code> inicia um comentário que vai até o fim da linha.</li>
+  </ul>
+</section>
+<section id="fluxo">
+  <h2>Fluxo de execução</h2>
+  <p>O programa executa em sequência, repete a soma para cada item com <code>for...of</code> e escolhe um caminho com <code>if</code>. Se houver uma ação alternativa, <code>else</code> pode expressá-la. Uma função reúne as instruções, recebe parâmetros e devolve um resultado com <code>return</code>.</p>
+  <figure>
+    <svg viewBox="0 0 440 310" role="img" aria-labelledby="flow-title flow-desc">
+      <title id="flow-title">Fluxo do cálculo do carrinho</title>
+      <desc id="flow-desc">Somar cada item. Se o subtotal for de pelo menos cem reais e o cupom for válido, aplicar dez por cento. Caso contrário, manter o desconto em zero. Em ambos os casos, devolver o total.</desc>
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="var(--accent)"/></marker></defs>
+      <g class="edge" marker-end="url(#arrow)">
+        <path d="M220 51 V78"/><path d="M119 146 V195"/><path d="M321 146 V195"/>
+        <path d="M119 237 V280 H145"/><path d="M321 237 V280 H295"/>
+      </g>
+      <rect class="shape" x="120" y="10" width="200" height="41" rx="11"/>
+      <polygon class="shape" points="220,78 410,117 220,178 30,117"/>
+      <rect class="shape" x="39" y="195" width="160" height="42" rx="11"/>
+      <rect class="shape" x="241" y="195" width="160" height="42" rx="11"/>
+      <rect class="shape" x="145" y="260" width="150" height="41" rx="11"/>
+      <g text-anchor="middle">
+        <text x="220" y="36">Somar cada item</text>
+        <text x="220" y="117">R$ 100 ou mais</text><text x="220" y="137">e cupom válido?</text>
+        <text x="92" y="176">Sim</text><text x="347" y="176">Não</text>
+        <text x="119" y="221">Aplicar 10%</text><text x="321" y="221">Manter desconto zero</text>
+        <text x="220" y="285">Devolver o total</text>
+      </g>
+    </svg>
+    <figcaption>O subtotal é calculado antes da decisão. Os dois caminhos terminam no cálculo do total.</figcaption>
+  </figure>
+  <p>Com preços de R$ 40 e R$ 60, o acumulador passa por <strong>0 → 40 → 100</strong>. Com cupom válido, o desconto é R$ 10 e o total é R$ 90. Sem cupom, o total é R$ 100.</p>
+</section>
+<section id="carrinho">
+  <h2>Carrinho na prática</h2>
+  <p>Compare a versão que erra a regra com a função usada no simulador. Todos os valores da função estão em centavos. Por exemplo, <code>10000</code> representa R$ 100.</p>
+  <div class="controls">
+    <div role="tablist" aria-label="Versões do cálculo">
+      <button id="tab-antes" role="tab" type="button" aria-selected="true" aria-controls="painel-antes">Antes</button>
+      <button id="tab-depois" role="tab" type="button" aria-selected="false" aria-controls="painel-depois" tabindex="-1">Depois</button>
+    </div>
+    <button id="copy-button" type="button">Copiar código</button>
+  </div>
+  <p id="copy-status" class="note" role="status"></p>
+  <div id="painel-antes" role="tabpanel" aria-labelledby="tab-antes" tabindex="0">
+    <pre tabindex="0"><code data-highlight>function calcularCarrinho(precosEmCentavos, cupomValido) {
+  let subtotal = 0;
+  for (const preco of precosEmCentavos) {
+    subtotal += preco;
+  }
+
+  let desconto = 0;
+  // Um cupom sozinho já dá desconto por causa do ||.
+  if (subtotal > 10000 || cupomValido) {
+    desconto = Math.round(subtotal * 0.10);
+  }
+  return { subtotal, desconto, total: subtotal - desconto };
+}</code></pre>
+    <p>Com R$ 99 e cupom válido, essa função dá R$ 9,90 de desconto. Com R$ 101 sem cupom, também dá desconto.</p>
+  </div>
+  <div id="painel-depois" role="tabpanel" aria-labelledby="tab-depois" tabindex="0" hidden>
+    <pre tabindex="0"><code id="codigo-depois"></code></pre>
+    <p><code>&gt;=</code> inclui R$ 100 e <code>&amp;&amp;</code> exige cupom válido. As chaves depois de <code>return</code> formam um objeto que reúne os três resultados. <code>Math.round</code> arredonda o desconto ao centavo mais próximo.</p>
+    <pre tabindex="0"><code data-highlight>const pedido = calcularCarrinho([4000, 6000], true);
+console.log(pedido.total); // 9000 centavos</code></pre>
+    <p>Na chamada, <code>[4000, 6000]</code> e <code>true</code> são os argumentos. O ponto em <code>pedido.total</code> acessa o valor da propriedade <code>total</code>.</p>
+  </div>
+  <aside class="callout tip"><strong>Dica de produção</strong><p>Teste valores abaixo, no limite e acima dele, com e sem cupom. Inclua R$ 99,99, R$ 100 e R$ 100,01 para exercitar a fronteira centavo a centavo.</p></aside>
+  <div class="demo">
+    <h3>Simule um pedido</h3>
+    <p>O primeiro item custa R$ 60. Altere o preço do segundo item em reais inteiros.</p>
+    <form id="carrinho-form">
+      <label>Preço do segundo item (R$)<input id="preco" type="number" min="0" max="10000" step="1" value="40" required></label>
+      <label class="check"><input id="cupom" type="checkbox" checked> Cupom válido</label>
+      <button class="primary" type="submit">Calcular total</button>
+    </form>
+    <p class="status" id="carrinho-resultado" role="status"></p>
+  </div>
+</section>
+<section id="escolhas">
+  <h2>Escolhas de código</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Comparação de alternativas de código">
+    <table>
+      <caption>O que cada recurso facilita e quando acrescenta complexidade.</caption>
+      <thead><tr><th scope="col">Escolha</th><th scope="col">Vantagem</th><th scope="col">Custo e critério de uso</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>if</code> e <code>else</code></th><td>Expressam ações distintas conforme uma condição.</td><td>Um <code>else</code> que só repete o valor inicial do desconto é dispensável.</td></tr>
+        <tr><th scope="row"><code>for...of</code></th><td>Visita cada item e deixa o acumulador visível durante a depuração.</td><td>Acrescenta linhas. Para dois valores fixos já conhecidos, uma soma direta basta.</td></tr>
+        <tr><th scope="row">Função com parâmetros</th><td>Permite chamar a mesma regra com entradas diferentes e verificar a saída.</td><td>Extrair uma expressão curta, óbvia e usada uma vez pode dificultar a leitura.</td></tr>
+        <tr><th scope="row">Valores em centavos</th><td>Mantêm a soma e a subtração em números inteiros dentro do intervalo seguro do JavaScript.</td><td>Exigem conversão para exibir reais e uma regra de arredondamento para porcentagens.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section id="erros">
+  <h2>Erros comuns</h2>
+  <aside class="callout warning"><strong>Alerta · O resultado pode sair errado mesmo quando o código roda</strong><p>Um erro de sintaxe, como uma chave faltando, impede o JavaScript de interpretar o programa. Um erro de lógica, como usar <code>&gt;</code> no lugar de <code>&gt;=</code>, permite executar o código e produz uma saída errada para certas entradas.</p></aside>
+  <ul>
+    <li><strong>Somar texto sem querer.</strong> O valor de um campo lido com <code>.value</code> é texto. <code>"60" + 40</code> vira <code>"6040"</code>. Valide o campo e use <code>.valueAsNumber</code> para um campo numérico.</li>
+    <li><strong>Perder o caso de fronteira.</strong> Traduza “a partir de” para <code>&gt;=</code> e teste o valor exato do limite.</li>
+    <li><strong>Confundir “e” com “ou”.</strong> Teste cupom válido com subtotal baixo e cupom inválido com subtotal alto. Cada cenário isola uma condição.</li>
+    <li><strong>Reiniciar a soma dentro do laço.</strong> Declare o acumulador antes do <code>for</code>. Teste uma lista com dois valores e uma lista vazia.</li>
+    <li><strong>Misturar reais e centavos.</strong> Explicite a unidade nos nomes das entradas e formate o valor para reais na apresentação.</li>
+  </ul>
+</section>
+<section id="pratica">
+  <h2>Exercício e quiz</h2>
+  <h3>Altere a regra do desconto</h3>
+  <p>Copie a versão “Depois” e mude a regra para 15% em pedidos a partir de R$ 150 com cupom válido. Calcule os resultados de R$ 149,99 com cupom, R$ 150 com cupom e R$ 150 sem cupom.</p>
+  <details><summary>Ver gabarito do exercício</summary>
+    <pre tabindex="0"><code data-highlight>if (subtotal >= 15000 && cupomValido) {
+  desconto = Math.round(subtotal * 0.15);
+}</code></pre>
+    <p>Os totais são R$ 149,99, R$ 127,50 e R$ 150,00, respectivamente.</p>
+  </details>
+  <h3>Confira o que aprendeu</h3>
+  <p>Marque uma opção em cada pergunta para ver a explicação. A pontuação final aparece ao responder as quatro.</p>
+  <form id="quiz">
+    <div id="perguntas"></div>
+    <button type="reset">Refazer quiz</button>
+    <p id="pontuacao" class="status" role="status"></p>
+  </form>
+</section>
+<section id="revisao">
+  <h2>Checklist de revisão</h2>
+  <p>Use esta lista para conferir seu exercício.</p>
+  <label class="check"><input type="checkbox"> Identifiquei as entradas, suas unidades e a saída esperada.</label>
+  <label class="check"><input type="checkbox"> <span>Usei <code>const</code> para valores que não reatribuo e <code>let</code> para o acumulador.</span></label>
+  <label class="check"><input type="checkbox"> Conferi a condição abaixo, no limite e acima dele.</label>
+  <label class="check"><input type="checkbox"> Testei os dois estados do cupom e uma lista vazia.</label>
+  <label class="check"><input type="checkbox"> Calculei pelo menos um resultado à mão e comparei com a função.</label>
+</section>
+</main>
+</div>
+<noscript><p class="wrapper">Ative o JavaScript para usar as abas de código, o simulador e o quiz.</p></noscript>
+<script>
+"use strict";
+
+function calcularCarrinho(precosEmCentavos, cupomValido) {
+  let subtotal = 0;
+  for (const preco of precosEmCentavos) {
+    subtotal += preco;
+  }
+
+  let desconto = 0;
+  // A regra exige o subtotal mínimo e um cupom válido.
+  if (subtotal >= 10000 && cupomValido) {
+    desconto = Math.round(subtotal * 0.10);
+  }
+  return { subtotal, desconto, total: subtotal - desconto };
+}
+
+const root = document.documentElement;
+const themeButton = document.querySelector("#theme");
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+function updateThemeLabel() {
+  const dark = root.dataset.theme === "dark" || (!root.dataset.theme && systemDark.matches);
+  themeButton.textContent = dark ? "Modo claro" : "Modo escuro";
+}
+themeButton.addEventListener("click", () => {
+  const dark = root.dataset.theme === "dark" || (!root.dataset.theme && systemDark.matches);
+  root.dataset.theme = dark ? "light" : "dark";
+  updateThemeLabel();
+});
+systemDark.addEventListener("change", updateThemeLabel);
+updateThemeLabel();
+
+const finalCode = document.querySelector("#codigo-depois");
+finalCode.textContent = calcularCarrinho.toString();
+finalCode.setAttribute("data-highlight", "");
+
+for (const code of document.querySelectorAll("[data-highlight]")) {
+  const source = code.textContent;
+  const tokens = /\/\/[^\n]*|"[^"\n]*"|\b(?:const|let|for|of|if|return|function|true|false)\b|\b\d+(?:\.\d+)?\b/g;
+  const fragment = document.createDocumentFragment();
+  let offset = 0;
+  for (const match of source.matchAll(tokens)) {
+    const part = match[0];
+    const token = document.createElement("span");
+    if (part.startsWith("//")) token.className = "token-comment";
+    else if (part.startsWith('"')) token.className = "token-string";
+    else if (/^\d/.test(part)) token.className = "token-number";
+    else token.className = "token-key";
+    token.textContent = part;
+    fragment.append(source.slice(offset, match.index), token);
+    offset = match.index + part.length;
+  }
+  fragment.append(source.slice(offset));
+  code.replaceChildren(fragment);
+}
+
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+const copyStatus = document.querySelector("#copy-status");
+function activateTab(selected) {
+  for (const tab of tabs) {
+    const active = tab === selected;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+  }
+  copyStatus.textContent = "";
+}
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener("click", () => activateTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    const target = {
+      ArrowRight: tabs[(index + 1) % tabs.length],
+      ArrowLeft: tabs[(index + tabs.length - 1) % tabs.length],
+      Home: tabs[0],
+      End: tabs[tabs.length - 1]
+    }[event.key];
+    if (!target) return;
+    event.preventDefault();
+    activateTab(target);
+    target.focus();
+  });
+}
+document.querySelector("#copy-button").addEventListener("click", async () => {
+  const code = document.querySelector('[role="tabpanel"]:not([hidden]) code');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    copyStatus.textContent = "Código copiado.";
+  } catch {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      // Keep the code selected for manual copying.
+    }
+    if (copied) selection.removeAllRanges();
+    copyStatus.textContent = copied ? "Código copiado." : "Código selecionado. Use Ctrl+C ou ⌘C para copiar.";
+  }
+});
+
+const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const form = document.querySelector("#carrinho-form");
+const result = document.querySelector("#carrinho-resultado");
+function mostrarTotal() {
+  const precoEmReais = document.querySelector("#preco").valueAsNumber;
+  const cupomValido = document.querySelector("#cupom").checked;
+  const { subtotal, desconto, total } = calcularCarrinho([6000, precoEmReais * 100], cupomValido);
+  result.textContent = [
+    "Subtotal " + money.format(subtotal / 100),
+    "Desconto " + money.format(desconto / 100),
+    "Total " + money.format(total / 100)
+  ].join(" · ");
+}
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  mostrarTotal();
+});
+form.addEventListener("input", () => {
+  result.textContent = "Use Calcular total para conferir os novos valores.";
+});
+mostrarTotal();
+
+const questions = [
+  {
+    prompt: 'Qual é o resultado de "60" + 40 em JavaScript?',
+    answer: 1,
+    options: [
+      ["100 (número)", "O primeiro valor é texto. Nesse caso, + concatena em vez de somar."],
+      ['"6040" (texto)', "Quando um dos operandos é texto, este uso de + produz uma concatenação."],
+      ["Um erro de sintaxe", "A expressão é válida. O número 40 é convertido em texto para a concatenação."]
+    ]
+  },
+  {
+    prompt: "Qual condição expressa a regra do desconto do simulador?",
+    answer: 2,
+    options: [
+      ["subtotal > 10000 && cupomValido", "O operador > exclui o pedido de exatamente R$ 100."],
+      ["subtotal >= 10000 || cupomValido", "O operador || permite desconto quando só uma condição é verdadeira."],
+      ["subtotal >= 10000 && cupomValido", "A comparação inclui R$ 100 e && exige também um cupom válido."]
+    ]
+  },
+  {
+    prompt: "Quantas vezes o corpo do for...of roda com uma lista vazia?",
+    answer: 0,
+    options: [
+      ["Zero", "O laço executa uma vez para cada elemento. Uma lista vazia tem zero elementos."],
+      ["Uma vez", "O corpo só começa quando o laço encontra um elemento."],
+      ["Até o subtotal mudar", "O laço percorre os itens da lista. O subtotal não controla a repetição."]
+    ]
+  },
+  {
+    prompt: "Qual é o total de R$ 100,01 com cupom válido?",
+    answer: 2,
+    options: [
+      ["R$ 100,01", "O subtotal supera o limite e o cupom é válido, então há desconto."],
+      ["R$ 90,00", "O desconto arredonda para R$ 10,00. Ainda sobra o centavo do preço inicial."],
+      ["R$ 90,01", "10% de 10001 centavos dá 1000,1 centavos, arredondados para 1000. O total é 9001 centavos."]
+    ]
+  }
+];
+
+const quiz = document.querySelector("#quiz");
+const questionList = document.querySelector("#perguntas");
+const score = document.querySelector("#pontuacao");
+
+for (const [index, question] of questions.entries()) {
+  const fieldset = document.createElement("fieldset");
+  const legend = document.createElement("legend");
+  legend.textContent = (index + 1) + ". " + question.prompt;
+  fieldset.append(legend);
+  for (const [optionIndex, [labelText]] of question.options.entries()) {
+    const label = document.createElement("label");
+    const radio = document.createElement("input");
+    label.className = "option";
+    radio.type = "radio";
+    radio.name = "questao-" + index;
+    radio.value = String(optionIndex);
+    radio.setAttribute("aria-describedby", "feedback-" + index);
+    label.append(radio, labelText);
+    fieldset.append(label);
+  }
+  const feedback = document.createElement("p");
+  feedback.id = "feedback-" + index;
+  feedback.className = "feedback";
+  feedback.setAttribute("aria-live", "polite");
+  feedback.hidden = true;
+  fieldset.append(feedback);
+  questionList.append(fieldset);
+}
+
+quiz.addEventListener("change", (event) => {
+  const questionIndex = Number(event.target.name.split("-")[1]);
+  const question = questions[questionIndex];
+  const option = Number(event.target.value);
+  const correct = option === question.answer;
+  const feedback = document.getElementById("feedback-" + questionIndex);
+  feedback.dataset.correct = String(correct);
+  feedback.hidden = false;
+  feedback.textContent = (correct ? "Correto. " : "Tente novamente. ") + question.options[option][1];
+
+  const selected = new FormData(quiz);
+  const answered = Array.from(selected.keys()).length;
+  const correctCount = questions.filter((item, index) => selected.get("questao-" + index) === String(item.answer)).length;
+  score.textContent = answered === questions.length
+    ? "Pontuação final: " + correctCount + " de " + questions.length + "."
+    : answered + " de " + questions.length + " respondidas.";
+});
+quiz.addEventListener("reset", () => {
+  for (const feedback of questionList.querySelectorAll(".feedback")) {
+    feedback.hidden = true;
+    feedback.textContent = "";
+  }
+  score.textContent = "";
+});
+</script>
+</body>
+</html>
