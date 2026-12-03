@@ -13,10 +13,6 @@ def listar_quartos():
     print(f"2. {executivo.estilo} - Preço: R${executivo.preco:.2f} - Capacidade: {executivo.capacidade} pessoas")
     print(f"3. {luxo.estilo} - Preço: R${luxo.preco:.2f} - Capacidade: {luxo.capacidade} pessoas")
 
-
-
-
-
 def fazer_reserva():
     global reserva_dados
     reserva_dados = {
@@ -78,7 +74,6 @@ def fazer_reserva():
 
     print(f"Total a pagar: R${total:.2f}")
 
-
 def pagamento():
     global forma_pagamento
     print("Escolha a forma de pagamento:")
@@ -104,7 +99,6 @@ def pagamento():
         reserva_dados["total"] *= 0.97
         print("Você recebeu um desconto de 3% no valor total da reserva.")
 
-
 def resumo():
     print("Resumo da reserva:")
     print(f"Quarto escolhido: {reserva_dados['quarto']}")
@@ -121,9 +115,9 @@ def resumo():
     }
     print(f"Forma de pagamento: {formas.get(forma_pagamento, 'Inválida')}")
 
-
 print("Bem-vindo ao Hotel Python!")
 reserva = input("Deseja fazer uma reserva? (s/n): ")
+
 if reserva.lower() == "s":
     fazer_reserva()
     pagamento()
@@ -131,9 +125,3 @@ if reserva.lower() == "s":
 else:
     print("Obrigado por visitar o Hotel Python. Até a próxima!")
     exit()
-
-
-
-
-
-
