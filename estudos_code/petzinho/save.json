@@ -1,0 +1,9 @@
+{
+    "nome": "Ghost",
+    "saude": 40,
+    "fome": -10,
+    "felicidade": 20,
+    "energia": 30,
+    "moedas": 200,
+    "idade": 3
+}
